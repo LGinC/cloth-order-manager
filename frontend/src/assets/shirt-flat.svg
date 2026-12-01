@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 292" fill="none">
+  <!-- Construction lines and registration marks. -->
+  <g stroke="#8197a3" stroke-width="0.8" opacity=".7">
+    <path d="M24 48h312M24 246h312M180 13v264" stroke-dasharray="4 5"/>
+    <path d="M24 39v16m-8-8h16m296 191v16m-8-8h16M30 74v148m-4-148h8m-8 148h8"/>
+  </g>
+  <!-- Front flat: collar, placket, pocket and cuff construction. -->
+  <g stroke="#e5e7db" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#324c5d" d="m154 43-44 18c-9 4-14 12-18 26l-32 121 27 8 37-99-3 118c16 7 35 12 59 13 24-1 43-6 59-13l-3-118 37 99 27-8-32-121c-4-14-9-22-18-26l-44-18z"/>
+    <path d="M109 62c2 17 5 34 15 55m127-55c-2 17-5 34-15 55M64 195l27 8m178 0 27-8"/>
+    <path fill="#243b50" d="m154 43 5-9q21-5 42 0l5 9-9 29-17-14-17 14z"/>
+    <path d="m154 43 26 15 26-15m-47-9q20 12 42 0m-25 28v186m8-186v186M197 92h27v23l-13 6-14-6zM198 97h25"/>
+    <path d="M122 230q58 24 116 0"/>
+  </g>
+  <g stroke="#a6b6bb" stroke-width=".9" stroke-dasharray="2 3">
+    <path d="m106 64-38 130m186-130 38 130M128 124l-2 101m106-101 2 101M124 233q56 23 112 0M200 99v13l11 5 10-5V99m-61-55 5 22 11-8m24-14-5 22-11-8"/>
+  </g>
+  <g fill="#e8b18d">
+    <circle cx="180" cy="77" r="1.5"/><circle cx="180" cy="102" r="1.5"/><circle cx="180" cy="127" r="1.5"/><circle cx="180" cy="152" r="1.5"/><circle cx="180" cy="177" r="1.5"/><circle cx="180" cy="202" r="1.5"/><circle cx="180" cy="227" r="1.5"/>
+  </g>
+  <g stroke="#dba682" stroke-width="1.3">
+    <path d="m27 78 6-8m-6 156 6-8M120 261v9m120-9v9m-120-5h120"/>
+  </g>
+</svg>

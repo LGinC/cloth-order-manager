@@ -1,0 +1,48 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/backend/api
+/backend/migrate
+/tmp/
+
+# Go
+backend/vendor/
+
+# Frontend (pnpm / Vite)
+/backend/wwwroot/
+node_modules/
+.pnpm-store/
+.vite/
+dist/
+dist-ssr/
+*.tsbuildinfo
+*.local
+
+# Env
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+**/.vscode/*
+!**/.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*

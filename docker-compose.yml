@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cloth
+      POSTGRES_PASSWORD: cloth
+      POSTGRES_DB: cloth_order
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloth -d cloth_order"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    ports:
+      - "6379:6379"
+
+  api:
+    image: ghcr.io/lginc/cloth-order-manager:${APP_IMAGE_TAG:-latest}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: prod
+      HTTP_ADDR: ":8080"
+      DATABASE_DSN: postgres://cloth:cloth@postgres:5432/cloth_order?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8088
+      REDIS_ADDR: ${REDIS_ADDR:-}
+    ports:
+      - "8080:8080"
+      - "8088:8080"
+
+volumes:
+  pgdata:
