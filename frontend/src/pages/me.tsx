@@ -79,6 +79,10 @@ export function MePage() {
                 </label>
               ))}
             </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              键盘 <kbd className="font-mono">D</kbd>{" "}
+              可在浅色和深色之间切换；在输入框内无效。
+            </p>
           </fieldset>
         </div>
         <div className="px-4 py-3 sm:px-6">

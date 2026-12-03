@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { PlusIcon } from "lucide-react"
 import { useSearchParams } from "react-router-dom"
 
+import { CopyButton } from "@/components/copy-button"
 import { CustomerEditor } from "@/components/customer-editor"
 import { PageHeader } from "@/components/page-header"
 import { RegisterSearch } from "@/components/register-search"
@@ -23,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { api } from "@/lib/api"
-import { formatQty } from "@/lib/format"
+import { formatQty, matchesQuery } from "@/lib/format"
 import type { Customer } from "@/lib/types"
 
 export function CustomersPage() {
@@ -36,15 +37,8 @@ export function CustomersPage() {
   })
 
   const filtered = useMemo(() => {
-    const keyword = q.trim().toLowerCase()
-    if (!keyword) {
-      return data ?? []
-    }
-    return (data ?? []).filter(
-      (c) =>
-        c.name.toLowerCase().includes(keyword) ||
-        c.phone.includes(keyword) ||
-        c.wechat.toLowerCase().includes(keyword)
+    return (data ?? []).filter((c) =>
+      matchesQuery([c.name, c.phone, c.wechat, c.notes].join("\n"), q)
     )
   }, [data, q])
 
@@ -100,49 +94,117 @@ export function CustomersPage() {
         {data && (
           <div className="ledger-sheet overflow-hidden">
             {filtered.length > 0 ? (
-              <Table aria-label="客户联系方式" className="table-fixed">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[30%]">姓名</TableHead>
-                    <TableHead>电话</TableHead>
-                    <TableHead>微信</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              <>
+                <ul className="divide-y md:hidden">
                   {filtered.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell className="font-medium wrap-anywhere whitespace-normal">
-                        <button
-                          type="button"
-                          className="block text-left text-primary underline underline-offset-4"
-                          aria-label={`编辑客户 ${c.name}，档案 ${c.id}`}
-                          onClick={() => setEditor(c)}
-                        >
-                          {c.name}
-                        </button>
-                      </TableCell>
-                      <TableCell className="wrap-anywhere whitespace-normal tabular-nums">
+                    <li key={c.id} className="px-4 py-3">
+                      <button
+                        type="button"
+                        className="block text-left font-medium text-primary underline underline-offset-4"
+                        aria-label={`编辑客户 ${c.name}，档案 ${c.id}`}
+                        onClick={() => setEditor(c)}
+                      >
+                        {c.name}
+                      </button>
+                      <p className="mt-1 text-sm wrap-anywhere">
                         {c.phone ? (
                           <a
                             href={`tel:${c.phone}`}
-                            className="text-primary underline-offset-4 hover:underline"
+                            className="text-primary tabular-nums underline-offset-4 hover:underline"
                           >
                             {c.phone}
                           </a>
                         ) : (
-                          <span className="text-muted-foreground">未填</span>
+                          <span className="text-muted-foreground">
+                            未填电话
+                          </span>
                         )}
-                      </TableCell>
-                      <TableCell
-                        translate="no"
-                        className="wrap-anywhere whitespace-normal text-muted-foreground"
-                      >
-                        {c.wechat || "未填"}
-                      </TableCell>
-                    </TableRow>
+                        <span className="text-muted-foreground"> · </span>
+                        {c.wechat ? (
+                          <span translate="no">{c.wechat}</span>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            未填微信
+                          </span>
+                        )}
+                        {c.wechat ? (
+                          <CopyButton
+                            value={c.wechat}
+                            label={`复制 ${c.name} 的微信`}
+                          />
+                        ) : null}
+                      </p>
+                      {c.notes ? (
+                        <p className="mt-1 line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
+                          {c.notes}
+                        </p>
+                      ) : null}
+                    </li>
                   ))}
-                </TableBody>
-              </Table>
+                </ul>
+                <div className="hidden md:block">
+                  <Table aria-label="客户联系方式" className="table-fixed">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[28%]">姓名</TableHead>
+                        <TableHead>电话</TableHead>
+                        <TableHead>微信</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filtered.map((c) => (
+                        <TableRow key={c.id}>
+                          <TableCell className="font-medium wrap-anywhere whitespace-normal">
+                            <button
+                              type="button"
+                              className="block text-left text-primary underline underline-offset-4"
+                              aria-label={`编辑客户 ${c.name}，档案 ${c.id}`}
+                              onClick={() => setEditor(c)}
+                            >
+                              {c.name}
+                            </button>
+                            {c.notes ? (
+                              <p className="mt-1 line-clamp-2 text-xs font-normal text-muted-foreground">
+                                {c.notes}
+                              </p>
+                            ) : null}
+                          </TableCell>
+                          <TableCell className="wrap-anywhere whitespace-normal tabular-nums">
+                            {c.phone ? (
+                              <a
+                                href={`tel:${c.phone}`}
+                                className="text-primary underline-offset-4 hover:underline"
+                              >
+                                {c.phone}
+                              </a>
+                            ) : (
+                              <span className="text-muted-foreground">
+                                未填
+                              </span>
+                            )}
+                          </TableCell>
+                          <TableCell
+                            translate="no"
+                            className="wrap-anywhere whitespace-normal text-muted-foreground"
+                          >
+                            {c.wechat ? (
+                              <span className="inline-flex items-center gap-1">
+                                {c.wechat}
+                                <CopyButton
+                                  value={c.wechat}
+                                  label={`复制 ${c.name} 的微信`}
+                                />
+                              </span>
+                            ) : (
+                              "未填"
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             ) : (
               <Empty className="py-12">
                 <EmptyHeader>

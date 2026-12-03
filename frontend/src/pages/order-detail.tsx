@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { cn } from "cn"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { CopyButton } from "@/components/copy-button"
 import { CustomerEditor } from "@/components/customer-editor"
 import { OrderItemTable } from "@/components/order-items"
 import { PageHeader } from "@/components/page-header"
@@ -129,13 +130,29 @@ export function OrderDetailPage() {
                     </a>
                   )}
                   {contact.data.wechat && (
-                    <span className="wrap-anywhere select-all">
-                      微信：{contact.data.wechat}
+                    <span className="inline-flex max-w-full items-center gap-1 wrap-anywhere">
+                      微信：
+                      <span translate="no" className="select-all">
+                        {contact.data.wechat}
+                      </span>
+                      <CopyButton
+                        value={contact.data.wechat}
+                        label="复制微信"
+                      />
                     </span>
                   )}
-                  {!contact.data.phone && !contact.data.wechat && (
-                    <span className="text-muted-foreground">未留联系方式</span>
+                  {contact.data.notes && (
+                    <span className="w-full wrap-anywhere text-muted-foreground">
+                      备注：{contact.data.notes}
+                    </span>
                   )}
+                  {!contact.data.phone &&
+                    !contact.data.wechat &&
+                    !contact.data.notes && (
+                      <span className="text-muted-foreground">
+                        未留联系方式
+                      </span>
+                    )}
                   <Button
                     size="sm"
                     variant="link"

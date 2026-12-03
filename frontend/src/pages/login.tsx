@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { LoaderCircleIcon } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+import { Navigate, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import shirtFlat from "@/assets/shirt-flat.svg"
@@ -8,7 +8,7 @@ import { WorkshopBrand } from "@/components/workshop-brand"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { api, setToken } from "@/lib/api"
+import { api, getToken, setToken } from "@/lib/api"
 import type { User } from "@/lib/types"
 
 const demos = [
@@ -22,6 +22,9 @@ export function LoginPage() {
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  if (getToken()) {
+    return <Navigate to="/" replace />
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()

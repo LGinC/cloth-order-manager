@@ -1,11 +1,7 @@
 export type Role = "owner" | "clerk"
 
 export type OrderStatus =
-  | "pending"
-  | "in_progress"
-  | "ready"
-  | "completed"
-  | "cancelled"
+  "pending" | "in_progress" | "ready" | "completed" | "cancelled"
 
 export type User = {
   id: number
@@ -65,6 +61,8 @@ export type Order = {
   orderNo: string
   customerId: number
   customer: string
+  phone: string
+  wechat: string
   status: OrderStatus
   orderDate: string
   notes: string

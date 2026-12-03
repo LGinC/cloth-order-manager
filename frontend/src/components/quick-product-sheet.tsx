@@ -13,6 +13,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { api } from "@/lib/api"
+import { useSheetSide } from "@/lib/media"
 import type { Catalog, Category, SKU, Style } from "@/lib/types"
 
 type Product = { category: Category; style: Style; sku: SKU }
@@ -35,6 +36,7 @@ export function QuickProductSheet({
   onClose: () => void
 }) {
   const qc = useQueryClient()
+  const side = useSheetSide()
   const currentSku = catalog.skus.find((sku) => sku.id === currentSkuId)
   const currentStyle = catalog.styles.find(
     (style) => style.id === currentSku?.styleId
@@ -76,7 +78,7 @@ export function QuickProductSheet({
         if (!open && !mutation.isPending) onClose()
       }}
     >
-      <SheetContent>
+      <SheetContent side={side}>
         <SheetHeader>
           <SheetTitle>快捷创建产品</SheetTitle>
         </SheetHeader>

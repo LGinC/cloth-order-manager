@@ -12,25 +12,31 @@ import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { LookupSheet, type LookupOption } from "@/components/lookup-sheet"
+import { PageFallback } from "@/components/page-fallback"
 import { PageHeader } from "@/components/page-header"
 import { QuickProductSheet } from "@/components/quick-product-sheet"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { api } from "@/lib/api"
 import { formatAttributes } from "@/lib/format"
 import type { Catalog, Customer, Order, OrderItem } from "@/lib/types"
 
-type DraftItem = { key: string; id?: number; skuId: number; quantity: string }
+type DraftItem = {
+  key: string
+  id?: number
+  skuId: number
+  quantity: string
+  remark: string
+}
 type Picker =
   | { kind: "customer" }
   | { kind: "sku"; key: string }
   | { kind: "product"; key: string; code: string }
 
 function emptyItem(sequence: number): DraftItem {
-  return { key: "new-" + sequence, skuId: 0, quantity: "1" }
+  return { key: "new-" + sequence, skuId: 0, quantity: "1", remark: "" }
 }
 
 function today() {
@@ -74,7 +80,7 @@ export function OrderNewPage() {
         {query.error.message}。 <Link to={"/" + search}>返回订单</Link>
       </p>
     )
-  return <Skeleton className="h-64" aria-label="正在加载订单" />
+  return <PageFallback label="正在加载订单" />
 }
 
 function OrderForm({ original }: { original?: Order }) {
@@ -104,6 +110,7 @@ function OrderForm({ original }: { original?: Order }) {
           id: it.id,
           skuId: it.skuId,
           quantity: String(it.quantity),
+          remark: it.remark ?? "",
         }))
       : [emptyItem(0)],
   }))
@@ -196,10 +203,11 @@ function OrderForm({ original }: { original?: Order }) {
           orderDate,
           notes,
           updatedAt: order?.updatedAt,
-          items: items.map(({ id, skuId, quantity }) => ({
+          items: items.map(({ id, skuId, quantity, remark }) => ({
             id,
             skuId,
             quantity: Number(quantity),
+            remark,
           })),
         }),
       }),
@@ -358,6 +366,7 @@ function OrderForm({ original }: { original?: Order }) {
                     onQuantity={(quantity) =>
                       updateItem(item.key, { quantity })
                     }
+                    onRemark={(remark) => updateItem(item.key, { remark })}
                     onRemove={
                       items.length > 1
                         ? () =>
@@ -402,12 +411,19 @@ function OrderForm({ original }: { original?: Order }) {
               />
             </Field>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-3 rounded-b-lg bg-muted/45 px-4 py-3 sm:px-6">
+          <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center justify-end gap-3 rounded-b-lg border-t bg-card/95 px-4 py-3 backdrop-blur sm:px-6 md:bottom-0">
             {mutation.error && (
               <p role="alert" className="text-sm text-destructive">
                 {mutation.error.message}
               </p>
             )}
+            {(!catalog || !customersQuery.data) &&
+              !catalogQuery.error &&
+              !customersQuery.error && (
+                <p className="text-sm text-muted-foreground">
+                  正在加载客户和产品目录…
+                </p>
+              )}
             <Button
               type="submit"
               className="h-11 w-full sm:w-36"
@@ -504,6 +520,7 @@ function OrderLine({
   onPick,
   onCreate,
   onQuantity,
+  onRemark,
   onRemove,
 }: {
   item: DraftItem
@@ -515,6 +532,7 @@ function OrderLine({
   onPick: () => void
   onCreate: () => void
   onQuantity: (quantity: string) => void
+  onRemark: (remark: string) => void
   onRemove?: () => void
 }) {
   const valid = validQuantity(item.quantity)
@@ -579,6 +597,15 @@ function OrderLine({
             请选择或创建款号
           </p>
         )}
+        <Input
+          id={"remark-" + item.key}
+          name={"remark-" + item.key}
+          className="h-9"
+          value={item.remark}
+          aria-label={`明细 ${index + 1} 的备注`}
+          placeholder="本行备注，选填…"
+          onChange={(e) => onRemark(e.target.value)}
+        />
       </Field>
       <Field>
         <FieldLabel className="min-h-7" htmlFor={"qty-" + item.key}>

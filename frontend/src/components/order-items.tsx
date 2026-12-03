@@ -1,3 +1,5 @@
+import { ChevronRightIcon } from "lucide-react"
+
 import { formatAttributes, formatQty } from "@/lib/format"
 import type { OrderItem } from "@/lib/types"
 import {
@@ -8,6 +10,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+
+function ItemRemark({ remark }: { remark: string }) {
+  if (!remark) return null
+  return (
+    <p className="mt-0.5 text-xs leading-relaxed wrap-anywhere text-muted-foreground">
+      备注：{remark}
+    </p>
+  )
+}
 
 export function OrderItemList({ items }: { items: OrderItem[] }) {
   return (
@@ -27,9 +38,10 @@ export function OrderItemList({ items }: { items: OrderItem[] }) {
                 {item.skuCode}
               </span>
             </p>
-            <p className="mt-0.5 text-xs leading-relaxed break-keep wrap-anywhere text-muted-foreground">
+            <p className="mt-0.5 text-xs leading-relaxed wrap-anywhere break-keep text-muted-foreground">
               {formatAttributes(item.attributes) || "无规格"}
             </p>
+            <ItemRemark remark={item.remark} />
           </div>
           <p className="max-w-1/3 shrink-0 text-right text-sm font-semibold wrap-anywhere tabular-nums">
             {formatQty(item.quantity)}
@@ -43,7 +55,13 @@ export function OrderItemList({ items }: { items: OrderItem[] }) {
   )
 }
 
-export function OrderItemTable({ items }: { items: OrderItem[] }) {
+export function OrderItemTable({
+  items,
+  onRowSelect,
+}: {
+  items: OrderItem[]
+  onRowSelect?: (item: OrderItem) => void
+}) {
   return (
     <Table aria-label="款式与数量" className="table-fixed">
       <TableHeader>
@@ -51,22 +69,49 @@ export function OrderItemTable({ items }: { items: OrderItem[] }) {
           <TableHead className="w-[40%]">款式 / 款号</TableHead>
           <TableHead>规格</TableHead>
           <TableHead className="w-[22%] text-right">数量</TableHead>
+          {onRowSelect ? (
+            <TableHead className="w-8">
+              <span className="sr-only">相关订单</span>
+            </TableHead>
+          ) : null}
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow key={item.id}>
+          <TableRow
+            key={item.id}
+            className={onRowSelect ? "cursor-pointer" : undefined}
+            role={onRowSelect ? "button" : undefined}
+            tabIndex={onRowSelect ? 0 : undefined}
+            aria-label={
+              onRowSelect ? `查看 ${item.skuCode} 的相关订单` : undefined
+            }
+            onClick={onRowSelect ? () => onRowSelect(item) : undefined}
+            onKeyDown={
+              onRowSelect
+                ? (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      onRowSelect(item)
+                    }
+                  }
+                : undefined
+            }
+          >
             <TableCell className="wrap-anywhere whitespace-normal">
               <p className="font-medium">{item.style}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {item.category && item.category !== item.style && `${item.category} · `}
+                {item.category &&
+                  item.category !== item.style &&
+                  `${item.category} · `}
                 <span translate="no" className="font-mono">
                   {item.skuCode}
                 </span>
               </p>
             </TableCell>
-            <TableCell className="break-keep wrap-anywhere whitespace-normal text-muted-foreground">
+            <TableCell className="wrap-anywhere break-keep whitespace-normal text-muted-foreground">
               {formatAttributes(item.attributes) || "无规格"}
+              <ItemRemark remark={item.remark} />
             </TableCell>
             <TableCell className="text-right font-semibold wrap-anywhere whitespace-normal tabular-nums">
               {formatQty(item.quantity)}
@@ -74,6 +119,14 @@ export function OrderItemTable({ items }: { items: OrderItem[] }) {
                 {item.unit}
               </span>
             </TableCell>
+            {onRowSelect ? (
+              <TableCell className="text-right">
+                <ChevronRightIcon
+                  aria-hidden="true"
+                  className="inline size-4 text-muted-foreground"
+                />
+              </TableCell>
+            ) : null}
           </TableRow>
         ))}
       </TableBody>

@@ -10,7 +10,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { Textarea } from "@/components/ui/textarea"
 import { api } from "@/lib/api"
+import { useSheetSide } from "@/lib/media"
 import type { Customer } from "@/lib/types"
 
 export function CustomerEditor({
@@ -21,6 +23,7 @@ export function CustomerEditor({
   onClose: () => void
 }) {
   const qc = useQueryClient()
+  const side = useSheetSide()
   const mutation = useMutation({
     mutationFn: (form: FormData) =>
       api<Customer>(
@@ -31,7 +34,7 @@ export function CustomerEditor({
             name: form.get("name"),
             phone: form.get("phone"),
             wechat: form.get("wechat"),
-            notes: customer?.notes ?? "",
+            notes: String(form.get("notes") ?? ""),
           }),
         }
       ),
@@ -52,7 +55,7 @@ export function CustomerEditor({
         if (!open && !mutation.isPending) onClose()
       }}
     >
-      <SheetContent>
+      <SheetContent side={side}>
         <SheetHeader>
           <SheetTitle>{customer ? "编辑客户" : "新增客户"}</SheetTitle>
         </SheetHeader>
@@ -98,6 +101,20 @@ export function CustomerEditor({
                   spellCheck={false}
                   defaultValue={customer?.wechat}
                   placeholder="选填…"
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="notes">
+                  备注{" "}
+                  <span className="font-normal text-muted-foreground">
+                    （选填）
+                  </span>
+                </FieldLabel>
+                <Textarea
+                  id="notes"
+                  name="notes"
+                  defaultValue={customer?.notes}
+                  placeholder="偏好、交期或其他备注…"
                 />
               </Field>
               {mutation.error && (

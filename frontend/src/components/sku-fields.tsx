@@ -60,7 +60,7 @@ export function SkuFields({
             id={`attr-${key}`}
             name={key}
             defaultValue={attributes?.[key]}
-            placeholder="选填"
+            placeholder="选填…"
           />
         </Field>
       ))}

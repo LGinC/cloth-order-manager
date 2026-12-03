@@ -1,5 +1,6 @@
 import { Navigate, createBrowserRouter, RouterProvider } from "react-router-dom"
 
+import { PageFallback } from "@/components/page-fallback"
 import { Protected } from "@/components/protected"
 import { CustomersPage } from "@/pages/customers"
 import { LoginPage } from "@/pages/login"
@@ -19,7 +20,7 @@ const router = createBrowserRouter([
         path: "/",
         element: <OrdersPage />,
         loader: loadOrderList,
-        hydrateFallbackElement: <p role="status">正在加载订单…</p>,
+        hydrateFallbackElement: <PageFallback label="正在加载订单…" />,
         shouldRevalidate: ({ currentUrl, nextUrl }) =>
           currentUrl.searchParams.get("view") !==
           nextUrl.searchParams.get("view"),

@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside className="sticky top-0 hidden h-svh w-48 shrink-0 flex-col gap-7 overflow-y-auto bg-sidebar px-4 pt-6 pb-5 text-sidebar-foreground md:flex xl:w-56 xl:px-5">
         <div className="border-b border-sidebar-border pb-5">
-          <WorkshopBrand />
+          <WorkshopBrand home />
         </div>
         <nav aria-label="主导航" className="flex flex-1 flex-col gap-7">
           {sections.map((section) => (
@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 border-b bg-card pt-[env(safe-area-inset-top)] md:hidden">
           <div className="flex h-14 items-center px-4">
-            <WorkshopBrand />
+            <WorkshopBrand home />
           </div>
         </header>
         <main

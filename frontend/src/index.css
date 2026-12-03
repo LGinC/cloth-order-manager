@@ -3,11 +3,21 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-700-normal.woff2")
+    format("woff2");
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-sans: 'Geist Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-    --font-heading: 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+    --font-heading: "Noto Serif SC", "Source Han Serif SC", "Noto Serif CJK SC",
+        "Songti SC", "STSong", "FangSong", Georgia, serif;
     --color-pending: var(--pending);
     --color-working: var(--working);
     --color-ready: var(--ready);
@@ -144,6 +154,12 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  mark {
+    color: inherit;
+    background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+    border-radius: 0.15em;
+    padding-inline: 0.1em;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -171,6 +187,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "customer status" "items items";
   gap: 0.75rem 1rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 7rem;
 }
 .order-columns { display: none; }
 @container (min-width: 42rem) {

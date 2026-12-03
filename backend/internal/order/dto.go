@@ -16,6 +16,8 @@ type DTO struct {
 	OrderNo    string    `json:"orderNo"`
 	CustomerID uint64    `json:"customerId"`
 	Customer   string    `json:"customer"`
+	Phone      string    `json:"phone"`
+	Wechat     string    `json:"wechat"`
 	Status     string    `json:"status"`
 	OrderDate  string    `json:"orderDate"`
 	Notes      string    `json:"notes"`
@@ -30,6 +32,8 @@ func toDTO(o model.Order) DTO {
 		OrderNo:    o.OrderNo,
 		CustomerID: o.CustomerID,
 		Customer:   o.Customer.Name,
+		Phone:      o.Customer.Phone,
+		Wechat:     o.Customer.Wechat,
 		Status:     string(o.Status),
 		OrderDate:  o.OrderDate.Format("2006-01-02"),
 		Notes:      o.Notes,

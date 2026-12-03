@@ -22,7 +22,12 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, getToken } from "@/lib/api"
 import { queryClient } from "@/lib/query"
-import { formatOrderDate, formatQty } from "@/lib/format"
+import {
+  formatOrderDate,
+  formatQty,
+  matchesQuery,
+  orderSearchText,
+} from "@/lib/format"
 import {
   STATUS_LABEL,
   WORK_STAGES,
@@ -61,19 +66,21 @@ export function OrdersPage() {
   const view = params.get("view") === "all" ? "all" : "open"
   const q = params.get("q") ?? ""
 
+  const openQuery = useQuery(orderListQuery("open"))
   const { data, isLoading, error, refetch } = useQuery(orderListQuery(view))
 
   const filtered = useMemo(() => {
-    const keyword = q.trim().toLowerCase()
     return (data ?? []).filter(
       (order) =>
         (!stage || order.status === stage) &&
-        (order.customer.toLowerCase().includes(keyword) ||
-          order.orderNo.toLowerCase().includes(keyword))
+        matchesQuery(orderSearchText(order), q)
     )
   }, [data, q, stage])
 
-  const stats = useMemo(() => countByStatus(data ?? []), [data])
+  const stats = useMemo(
+    () => countByStatus(openQuery.data ?? []),
+    [openQuery.data]
+  )
 
   function setQuery(next: string) {
     const copy = new URLSearchParams(params)
@@ -99,7 +106,7 @@ export function OrdersPage() {
         />
         <nav
           aria-label="按生产状态筛选订单"
-          className="grid grid-cols-3 divide-x border-b py-4 sm:py-5"
+          className="grid grid-cols-3 divide-x border-b py-2.5 sm:py-5"
         >
           {WORK_STAGES.map((status) => (
             <Link
@@ -115,12 +122,15 @@ export function OrdersPage() {
               aria-current={stage === status ? "page" : undefined}
               aria-label={`筛选${STATUS_LABEL[status]}订单`}
               aria-describedby={"count-" + status}
-              className="min-w-0 rounded-sm px-4 py-1 first:pl-1 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:ring-1 aria-[current=page]:ring-primary sm:px-7"
+              className="min-w-0 rounded-sm px-3 py-1 first:pl-1 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:ring-1 aria-[current=page]:ring-primary sm:px-7"
             >
               <StatusBadge status={status} />
-              <span id={"count-" + status} className="mt-1 flex items-baseline gap-2">
-                <span className="text-3xl leading-none font-medium tabular-nums sm:text-4xl">
-                  {data ? formatQty(stats[status]) : "—"}
+              <span
+                id={"count-" + status}
+                className="mt-1 flex items-baseline gap-2"
+              >
+                <span className="text-xl leading-none font-medium tabular-nums sm:text-3xl lg:text-4xl">
+                  {openQuery.data ? formatQty(stats[status]) : "—"}
                 </span>
                 <span className="text-xs text-muted-foreground">张</span>
               </span>
@@ -135,7 +145,7 @@ export function OrdersPage() {
             {views.map((item) => (
               <Link
                 key={item.id}
-                aria-current={!stage && view === item.id ? "page" : undefined}
+                aria-current={view === item.id ? "page" : undefined}
                 to={{
                   pathname: "/",
                   search: nextSearch(params, "view", item.id),
@@ -155,7 +165,7 @@ export function OrdersPage() {
             </Link>
           )}
           <RegisterSearch
-            label="搜索客户或单号"
+            label="搜索客户、单号、款号或电话"
             value={q}
             onChange={setQuery}
           />
@@ -257,7 +267,7 @@ function OrderEntry({ order, search }: { order: Order; search: string }) {
       <div className="min-w-0 [grid-area:customer]">
         <Link
           to={`/orders/${order.id}${search}`}
-          className="block w-fit max-w-full after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+          className="block w-fit max-w-full after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
         >
           <span className="block text-base font-semibold wrap-anywhere group-hover:text-primary">
             {order.customer}
@@ -275,11 +285,29 @@ function OrderEntry({ order, search }: { order: Order; search: string }) {
           </time>{" "}
           · {formatQty(order.items.length)} 条明细
         </p>
+        {(order.phone || order.wechat) && (
+          <p className="relative z-10 mt-1 text-xs text-muted-foreground">
+            {order.phone ? (
+              <a
+                href={"tel:" + order.phone}
+                className="text-primary tabular-nums underline-offset-4 hover:underline"
+              >
+                {order.phone}
+              </a>
+            ) : null}
+            {order.phone && order.wechat ? " · " : null}
+            {order.wechat ? (
+              <span translate="no" className="wrap-anywhere">
+                {order.wechat}
+              </span>
+            ) : null}
+          </p>
+        )}
       </div>
       <div className="min-w-0 [grid-area:items]">
         <OrderItemList items={order.items} />
         {order.notes && (
-          <p className="mt-2 border-l-2 pl-2 text-xs leading-relaxed wrap-anywhere text-muted-foreground">
+          <p className="mt-2 line-clamp-2 border-l-2 pl-2 text-xs leading-relaxed wrap-anywhere text-muted-foreground">
             备注：{order.notes}
           </p>
         )}
@@ -312,6 +340,7 @@ function countByStatus(orders: Order[]) {
 function nextSearch(params: URLSearchParams, key: string, value: string) {
   const copy = new URLSearchParams(params)
   if (key === "view") copy.delete("status")
+  if (key === "status" && value) copy.delete("view")
   if (value) copy.set(key, value)
   else copy.delete(key)
   const s = copy.toString()
